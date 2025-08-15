@@ -1,0 +1,60 @@
+app:
+  name: "Protein Modeling Suite"
+  debug: false
+  log_level: "INFO"
+
+database:
+  url: "${DATABASE_URL}"
+  echo: false
+  pool_size: 10
+  max_overflow: 20
+
+redis:
+  url: "${REDIS_URL}"
+  max_connections: 50
+
+modules:
+  alphafold2:
+    enabled: true
+    model_path: "/opt/models/alphafold2"
+    conda_env: "colabfold"
+    default_settings:
+      model_type: "auto"
+      num_recycles: 3
+      relax_max_iterations: 200
+      
+  rfdiffusion:
+    enabled: true
+    model_path: "/opt/models/rfdiffusion"
+    conda_env: "SE3nv"
+    default_settings:
+      num_designs: 10
+      timesteps: 100
+      use_antibody_pools: true
+      
+  dssp:
+    enabled: true
+    executable: "/usr/local/bin/mkdssp"
+    default_settings:
+      acc_array: "Miller"
+      
+  autodock:
+    enabled: true
+    vina_executable: "/usr/local/bin/vina"
+    obabel_executable: "/usr/local/bin/obabel"
+    prepare_receptor_script: "/opt/mgltools/MGLToolsPckgs/AutoDockTools/Utilities24/prepare_receptor4.py"
+    prepare_ligand_script: "/opt/mgltools/MGLToolsPckgs/AutoDockTools/Utilities24/prepare_ligand4.py"
+    default_settings:
+      exhaustiveness: 8
+      num_modes: 9
+      energy_range: 3
+
+job_queue:
+  max_concurrent: 10
+  timeout: 7200        # 2 hours
+  cleanup_interval: 86400
+
+cloud:
+  provider: "gcp"
+  project_id: "${GCP_PROJECT_ID}"
+  bucket_name: "${GCP_BUCKET_NAME}"
